@@ -1,0 +1,47 @@
+function TodoItem({ todo, onToggle, onDelete, onEdit }) {
+  const [isEditing, setIsEditing] = useState(false)
+  const [editText, setEditText] = useState(todo.text)
+
+  const handleSave = () => {
+    if (editText.trim()) {
+      onEdit(todo.id, editText.trim())
+      setIsEditing(false)
+    }
+  }
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') handleSave()
+    if (e.key === 'Escape') {
+      setEditText(todo.text)
+      setIsEditing(false)
+    }
+  }
+
+  return (
+    <li className={`todo-item ${todo.completed ? 'completed' : ''}`}>
+      <input
+        type="checkbox"
+        checked={todo.completed}
+        onChange={() => onToggle(todo.id)}
+      />
+      {isEditing ? (
+        <input
+          type="text"
+          value={editText}
+          onChange={(e) => setEditText(e.target.value)}
+          onBlur={handleSave}
+          onKeyDown={handleKeyDown}
+          autoFocus
+          className="edit-input"
+        />
+      ) : (
+        <span onDoubleClick={() => setIsEditing(true)}>{todo.text}</span>
+      )}
+      <button className="delete-btn" onClick={() => onDelete(todo.id)}>
+        Delete
+      </button>
+    </li>
+  )
+}
+
+export default TodoItem
